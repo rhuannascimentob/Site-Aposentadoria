@@ -382,6 +382,18 @@
 
     <script>
         let userData = {};
+
+        // Quando a página carrega, verifica se veio do Mercado Pago (pagamento feito)
+        window.addEventListener('DOMContentLoaded', function() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('pago') === 'true') {
+                // Esconde o modal se estiver aberto
+                document.getElementById('introOverlay').classList.add('hidden');
+                // Pula direto pra etapa 3
+                showStep(3);
+            }
+        });
+
         function closeModal() { document.getElementById('introOverlay').classList.add('hidden'); }
         function showStep(n) {
             document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
@@ -407,16 +419,16 @@
             if (!nascimento) { alert('Por favor, informe sua data de nascimento.'); return; }
             if (!sexo) { alert('Por favor, selecione seu sexo.'); return; }
             userData = { nome, nascimento, sexo };
+            // Salva os dados no navegador pra recuperar depois do pagamento
+            try { sessionStorage.setItem('userData', JSON.stringify(userData)); } catch(e) {}
             document.getElementById('displayNome').textContent = nome;
             const ie = calcIdadeExata(nascimento);
             document.getElementById('displayInfo').textContent = `${ie.anos} anos • ${sexo === 'M' ? 'Masculino' : 'Feminino'} • Nascido em ${fmtDate(nascimento)}`;
             showStep(2);
         }
         function processPayment() {
-            const btn = document.getElementById('btnPay');
-            btn.classList.add('loading');
-            btn.textContent = 'Processando pagamento...';
-            setTimeout(() => { btn.classList.remove('loading'); btn.textContent = 'Pagar R$ 3,99 e ver meu resultado'; showStep(3); }, 2000);
+            // Redireciona pro Mercado Pago
+            window.location.href = 'https://mpago.la/2iZHpoe';
         }
         function calcIdade(n) {
             const h = new Date(), d = new Date(n + 'T00:00:00');
